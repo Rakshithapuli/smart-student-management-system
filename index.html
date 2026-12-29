@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Student Management System — manage student records, attendance tracking, department analytics, smart natural-language filtering, visual reports, and CSV/JSON exports.">
+  <meta property="og:title" content="Smart Student Management System">
+  <meta property="og:description" content="Interactive academic analytics dashboard with student CRUD, smart filtering, attendance alerts, department insights, and CSV reporting.">
+  <meta property="og:type" content="website">
+  <title>Smart Student Management System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 16 10 27l22 11 18-9v13h4V27L32 16zm-14 18v9c0 4 6.3 7 14 7s14-3 14-7v-9l-14 7-14-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="login-page">
+    <div class="login-shell">
+      <div class="login-hero">
+        <div class="brand-mark brand-mark-lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <span class="hero-badge">College Project Showcase</span>
+        <h1>Smart Student Management System</h1>
+        <p class="hero-desc">
+          A modern academic administration dashboard to track student records, calculate attendance &amp; grades automatically, monitor at-risk students, and generate department-wise reports.
+        </p>
+        <ul class="hero-features">
+          <li>
+            <span class="feature-dot"></span>
+            Real-time KPIs &amp; Top Performers Leaderboard
+          </li>
+          <li>
+            <span class="feature-dot"></span>
+            Natural-Language Smart Student Filter
+          </li>
+          <li>
+            <span class="feature-dot"></span>
+            Department-wise Analytics &amp; Visual Charts
+          </li>
+          <li>
+            <span class="feature-dot"></span>
+            Automatic Attendance Alerts &amp; CSV / JSON Exports
+          </li>
+        </ul>
+      </div>
+
+      <div class="login-box">
+        <div class="login-box-header">
+          <h2>Admin Login</h2>
+          <p class="login-subtitle">Sign in to access the student dashboard</p>
+        </div>
+        <form id="loginForm" novalidate>
+          <div class="field-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              placeholder="Enter username"
+              autocomplete="username"
+              required
+            >
+          </div>
+          <div class="field-group">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="password"
+                placeholder="Enter password"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" id="togglePasswordBtn" class="icon-btn" aria-label="Show password" title="Show or hide password">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In to Dashboard</button>
+        </form>
+        <p id="loginMessage" class="login-error" role="alert"></p>
+        <div class="demo-creds">
+          <div>
+            <span>Demo credentials</span>
+            <strong>admin / 1234</strong>
+          </div>
+          <button type="button" id="fillDemoBtn" class="btn btn-soft btn-sm">Auto-Fill</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="dashboard" class="dashboard" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Smart Student Management System</h1>
+            <p class="brand-subtitle" id="currentDateLabel">Academic Administration Portal</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="resetDemoBtn" class="btn btn-outline btn-sm no-print" title="Restore 15 sample students">
+            Load Demo Data
+          </button>
+          <button type="button" id="printReportBtn" class="btn btn-outline btn-sm no-print" title="Print current dashboard report">
+            Print
+          </button>
+          <button type="button" id="logoutBtn" class="btn btn-danger btn-sm no-print">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- SUMMARY KPI CARDS -->
+      <section class="summary" aria-label="Student summary metrics">
+        <button type="button" class="summary-card dashboard-card accent-indigo" id="totalStudentsCard">
+          <div class="card-top">
+            <span class="card-label">Total Students</span>
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+          </div>
+          <p id="totalStudents" class="card-value">0</p>
+          <small>Click to view all students</small>
+        </button>
+
+        <button type="button" class="summary-card dashboard-card accent-emerald" id="goodStudentsCard">
+          <div class="card-top">
+            <span class="card-label">Good Performance</span>
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </span>
+          </div>
+          <p id="goodStudents" class="card-value">0</p>
+          <small>Marks &amp; attendance &ge; 75%</small>
+        </button>
+
+        <button type="button" class="summary-card dashboard-card accent-rose" id="riskStudentsCard">
+          <div class="card-top">
+            <span class="card-label">Students At Risk</span>
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <path d="M12 9v4"/>
+                <path d="M12 17h.01"/>
+              </svg>
+            </span>
+          </div>
+          <p id="riskStudents" class="card-value">0</p>
+          <small>Click to review at-risk list</small>
+        </button>
+
+        <button type="button" class="summary-card dashboard-card accent-amber" id="topPerformersCard">
+          <div class="card-top">
+            <span class="card-label">Top Performers</span>
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                <path d="M4 22h16"/>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+              </svg>
+            </span>
+          </div>
+          <p id="topPerformersCount" class="card-value">0</p>
+          <small>Leaderboard (marks &ge; 90%)</small>
+        </button>
+      </section>
+
+      <!-- DASHBOARD NAVIGATION MENU -->
+      <nav class="menu no-print" aria-label="Dashboard sections">
+        <button type="button" class="active" data-section="reportSection">Overview &amp; Reports</button>
+        <button type="button" data-section="viewSection">View Students</button>
+        <button type="button" data-section="addSection">Add Student</button>
+        <button type="button" data-section="searchSection">Search Student</button>
+        <button type="button" data-section="smartFilterSection">Smart Filter</button>
+        <button type="button" data-section="departmentSection">Departments</button>
+        <button type="button" data-section="attendanceSection">Attendance</button>
+        <button type="button" data-section="updateSection">Update Student</button>
+        <button type="button" data-section="deleteSection">Delete Student</button>
+      </nav>
+
+      <!-- OVERVIEW & STUDENT REPORTS -->
+      <section id="reportSection" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Analytics Overview &amp; Reports</h2>
+            <p class="panel-desc">Live insights across marks, attendance, grades, and departments.</p>
+          </div>
+          <div class="action-buttons no-print">
+            <button type="button" id="downloadReportBtn" class="btn btn-primary btn-sm">Download CSV Report</button>
+            <button type="button" id="exportJsonBtn" class="btn btn-outline btn-sm">Backup JSON</button>
+            <label class="btn btn-outline btn-sm file-btn" for="importJsonInput">
+              Import JSON
+              <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+            </label>
+          </div>
+        </div>
+
+        <p id="reportSummary" class="report-summary"></p>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span>Average Marks</span>
+            <strong id="overallAvgMarks">0%</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Average Attendance</span>
+            <strong id="overallAvgAttendance">0%</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Needs Improvement</span>
+            <strong id="overallNeedsImprovement">0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Failed (&lt; 35%)</span>
+            <strong id="overallFailedCount">0</strong>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Students by Department</h3>
+            <p class="chart-sub">Count &amp; average marks per branch</p>
+            <div id="departmentBarChart" class="bar-chart"></div>
+          </div>
+
+          <div class="chart-card">
+            <h3>Performance Status Breakdown</h3>
+            <p class="chart-sub">Share of students by current standing</p>
+            <div id="statusChart" class="status-chart"></div>
+          </div>
+
+          <div class="chart-card chart-card-wide">
+            <h3>Grade Distribution</h3>
+            <p class="chart-sub">Number of students in each grade band (A+ to F)</p>
+            <div id="gradeBarChart" class="grade-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADD STUDENT -->
+      <section id="addSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Add Student</h2>
+            <p class="panel-desc">Attendance percentage, grade, and status are calculated automatically.</p>
+          </div>
+        </div>
+        <form id="studentForm" class="form-grid">
+          <label>
+            Student ID
+            <input type="text" id="studentId" placeholder="e.g. CSE004" required>
+          </label>
+          <label>
+            Student Name
+            <input type="text" id="studentName" placeholder="Full name" required>
+          </label>
+          <label>
+            Course / Branch
+            <select id="Course" required>
+              <option value="">Select Department</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="AIML">AIML</option>
+              <option value="ME">ME</option>
+              <option value="Civil">Civil</option>
+            </select>
+          </label>
+          <label>
+            Email
+            <input type="email" id="email" placeholder="student@college.edu" required>
+          </label>
+          <label>
+            Phone Number
+            <input
+              type="tel"
+              id="phone"
+              pattern="[0-9]{10}"
+              maxlength="10"
+              placeholder="10-digit number"
+              required
+            >
+          </label>
+          <label>
+            Marks (out of 100)
+            <input type="number" id="marks" min="0" max="100" step="any" placeholder="0 - 100" required>
+          </label>
+          <label>
+            Total Classes
+            <input type="number" id="totalClasses" min="1" placeholder="e.g. 50" required>
+          </label>
+          <label>
+            Attended Classes
+            <input type="number" id="attendedClasses" min="0" placeholder="e.g. 42" required>
+          </label>
+          <button type="submit" class="btn btn-primary">Save Student</button>
+          <button type="reset" class="btn btn-secondary">Clear Form</button>
+        </form>
+        <p id="formMessage" class="message"></p>
+      </section>
+
+      <!-- VIEW STUDENTS -->
+      <section id="viewSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>All Students</h2>
+            <p class="panel-desc" id="viewSectionSubtitle">Browse, sort, search, edit, or delete student records.</p>
+          </div>
+          <div class="table-controls no-print">
+            <input type="search" id="quickTableSearch" placeholder="Quick filter by ID, name, or branch...">
+            <select id="viewSortSelect" aria-label="Sort students">
+              <option value="default">Sort: Default</option>
+              <option value="marks-desc">Marks: High to Low</option>
+              <option value="marks-asc">Marks: Low to High</option>
+              <option value="attendance-desc">Attendance: High to Low</option>
+              <option value="attendance-asc">Attendance: Low to High</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Branch</th>
+                <th>Marks</th>
+                <th>Attendance</th>
+                <th>Grade</th>
+                <th>Status</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTable"></tbody>
+          </table>
+        </div>
+        <p id="emptyMessage" class="empty-state" hidden>No students added yet.</p>
+      </section>
+
+      <!-- SEARCH STUDENT -->
+      <section id="searchSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Search Student</h2>
+            <p class="panel-desc">Look up a full student profile card by Student ID or name.</p>
+          </div>
+        </div>
+        <div class="inline-search">
+          <input type="text" id="searchInput" placeholder="Enter Student ID or name (e.g. CSE001 or Aarav)">
+          <button type="button" id="searchBtn" class="btn btn-primary">Search</button>
+        </div>
+        <div id="searchResult" class="result-grid"></div>
+      </section>
+
+      <!-- SMART STUDENT FILTER SECTION -->
+      <section id="smartFilterSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Smart Student Filter</h2>
+            <p class="panel-desc">Query students using simple natural-language commands for marks and attendance.</p>
+          </div>
+        </div>
+
+        <div class="filter-suggestions">
+          <h4>Try these commands (click any chip to run):</h4>
+          <ul class="chip-list">
+            <li><button type="button" class="filter-command chip">marks above 90</button></li>
+            <li><button type="button" class="filter-command chip">attendance below 75</button></li>
+            <li><button type="button" class="filter-command chip">failed students</button></li>
+            <li><button type="button" class="filter-command chip">at risk students</button></li>
+            <li><button type="button" class="filter-command chip">all students</button></li>
+            <li><button type="button" class="filter-command chip">marks above 90 and attendance below 75</button></li>
+          </ul>
+        </div>
+
+        <div class="inline-search">
+          <input
+            type="text"
+            id="smartFilterInput"
+            placeholder="Example: marks above 90 and attendance below 75"
+          >
+          <button type="button" id="smartFilterBtn" class="btn btn-primary">Search Students</button>
+          <button type="button" id="clearFilterBtn" class="btn btn-secondary">Clear</button>
+          <button type="button" id="exportFilterBtn" class="btn btn-outline">Export CSV</button>
+        </div>
+        <div id="smartFilterMessage" class="message"></div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Marks</th>
+                <th>Attendance</th>
+                <th>Grade</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="smartFilterTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DEPARTMENT-WISE STUDENT MANAGEMENT -->
+      <section id="departmentSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Department-wise Student Management</h2>
+            <p class="panel-desc">Select a branch to inspect department analytics, rankings, and custom filters.</p>
+          </div>
+        </div>
+
+        <div class="department-grid">
+          <button type="button" class="department-btn" data-department="CSE">CSE</button>
+          <button type="button" class="department-btn" data-department="ECE">ECE</button>
+          <button type="button" class="department-btn" data-department="EEE">EEE</button>
+          <button type="button" class="department-btn" data-department="AIML">AIML</button>
+          <button type="button" class="department-btn" data-department="ME">ME</button>
+          <button type="button" class="department-btn" data-department="Civil">Civil</button>
+        </div>
+
+        <!-- SELECTED DEPARTMENT STUDENTS -->
+        <div id="departmentDetails" hidden>
+          <h3 id="departmentTitle" class="dept-title"></h3>
+
+          <!-- DEPARTMENT ANALYTICS -->
+          <div class="department-analytics">
+            <button type="button" class="analytics-card" data-analytics="total">
+              <h4>Total Students</h4>
+              <p id="deptTotalStudents">0</p>
+              <small>Click to view all</small>
+            </button>
+            <button type="button" class="analytics-card" data-analytics="top">
+              <h4>Top Performers</h4>
+              <p id="deptTopPerformers">0</p>
+              <small>Click to view toppers</small>
+            </button>
+            <button type="button" class="analytics-card" data-analytics="failed">
+              <h4>Failed Students</h4>
+              <p id="deptFailedStudents">0</p>
+              <small>Click to view failed</small>
+            </button>
+            <button type="button" class="analytics-card" data-analytics="marks">
+              <h4>Average Marks</h4>
+              <p id="deptAverageMarks">0%</p>
+              <small>Click to rank by marks</small>
+            </button>
+            <button type="button" class="analytics-card" data-analytics="attendance">
+              <h4>Average Attendance</h4>
+              <p id="deptAverageAttendance">0%</p>
+              <small>Click to rank by attendance</small>
+            </button>
+          </div>
+
+          <!-- DEPARTMENT SMART FILTER -->
+          <div class="department-smart-filter">
+            <div class="filter-suggestions">
+              <h4>Quick Department Filters:</h4>
+              <ul class="chip-list">
+                <li><button type="button" class="department-filter-command chip">marks above 90</button></li>
+                <li><button type="button" class="department-filter-command chip">attendance below 75</button></li>
+                <li><button type="button" class="department-filter-command chip">failed students</button></li>
+                <li><button type="button" class="department-filter-command chip">at risk students</button></li>
+                <li><button type="button" class="department-filter-command chip">all students</button></li>
+                <li><button type="button" class="department-filter-command chip">marks above 90 and attendance below 75</button></li>
+              </ul>
+            </div>
+
+            <div class="inline-search">
+              <input
+                type="text"
+                id="departmentFilterInput"
+                placeholder="Example: marks above 90"
+              >
+              <button type="button" id="departmentFilterBtn" class="btn btn-primary">Filter</button>
+              <button type="button" id="departmentClearBtn" class="btn btn-secondary">Clear</button>
+              <button type="button" id="departmentExportBtn" class="btn btn-outline">Export CSV</button>
+            </div>
+            <p id="departmentFilterMessage" class="message"></p>
+          </div>
+
+          <p id="departmentStudentCount" class="count-text"></p>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Marks</th>
+                  <th>Attendance</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="departmentStudentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPDATE STUDENT -->
+      <section id="updateSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Update Student</h2>
+            <p class="panel-desc">Enter a Student ID to load and modify their academic record.</p>
+          </div>
+        </div>
+        <div class="inline-search">
+          <input type="text" id="updateId" placeholder="Enter Student ID (e.g. CSE001)">
+          <button type="button" id="loadUpdateBtn" class="btn btn-primary">Find Student</button>
+        </div>
+
+        <form id="updateForm" class="form-grid" hidden>
+          <label>
+            Student Name
+            <input type="text" id="updateName" required>
+          </label>
+          <label>
+            Course / Branch
+            <select id="updateCourse" required>
+              <option value="">Select Department</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="AIML">AIML</option>
+              <option value="ME">ME</option>
+              <option value="Civil">Civil</option>
+            </select>
+          </label>
+          <label>
+            Email
+            <input type="email" id="updateEmail" required>
+          </label>
+          <label>
+            Phone
+            <input
+              type="tel"
+              id="updatePhone"
+              pattern="[0-9]{10}"
+              maxlength="10"
+              required
+            >
+          </label>
+          <label>
+            Marks
+            <input type="number" id="updateMarks" min="0" max="100" step="any" required>
+          </label>
+          <label>
+            Total Classes
+            <input type="number" id="updateTotalClasses" min="1" required>
+          </label>
+          <label>
+            Attended Classes
+            <input type="number" id="updateAttendedClasses" min="0" required>
+          </label>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+        <p id="updateMessage" class="message"></p>
+      </section>
+
+      <!-- DELETE STUDENT -->
+      <section id="deleteSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Delete Student</h2>
+            <p class="panel-desc">Permanently remove a student record by entering their Student ID.</p>
+          </div>
+        </div>
+        <div class="inline-search">
+          <input type="text" id="deleteId" placeholder="Enter Student ID (e.g. ME002)">
+          <button type="button" id="deleteBtn" class="btn btn-danger">Delete Student</button>
+        </div>
+        <p id="deleteMessage" class="message"></p>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="attendanceSection" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Attendance Management</h2>
+            <p class="panel-desc">Attendance percentage and shortage alerts (&lt; 75%) are calculated automatically.</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Total Classes</th>
+                <th>Attended Classes</th>
+                <th>Attendance %</th>
+                <th>Alert</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Smart Student Management System &bull; Academic Analytics Dashboard &bull; Data saved locally in your browser
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
